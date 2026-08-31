@@ -28,14 +28,19 @@
     flat: true,
   };
 
+  // Merge without mutating `defaultOptions`: `Object.assign(defaultOptions, options)`
+  // writes into the shared object, so options from one instance leak into the
+  // defaults used by every other instance mounted afterwards.
+  const mergedOptions = () => ({ ...defaultOptions, ...options });
+
   onMount(async () => {
     await tick();
-    JsBarcode(barcode, value, optionsOA);
+    JsBarcode(barcode, value, mergedOptions());
   });
 
   afterUpdate(async () => {
     await tick();
-	  JsBarcode(barcode, value, Object.assign(defaultOptions, options));
+    JsBarcode(barcode, value, mergedOptions());
   });
 </script>
 
